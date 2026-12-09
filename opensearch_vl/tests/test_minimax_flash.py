@@ -51,12 +51,13 @@ class FlashTests(unittest.TestCase):
         names = config.list_model_names().split(", ")
         self.assertEqual(
             [name for name in names if name.startswith("minimax")],
-            ["minimax-m3.1-flash", "minimax-m3"],
+            ["minimax-m4", "minimax-m3.1-flash", "minimax-m3"],
         )
         self.assertNotIn("minimax-m2.7", parser.format_help())
         required = ["--data-path", "fixture.parquet", "--output-dir", "outputs"]
         self.assertEqual(parser.parse_args(required).model, "8b")
         for name, model in (
+            ("minimax-m4", "MiniMax-M4"),
             ("minimax-m3.1-flash", "MiniMax-M3.1-Flash"),
             ("minimax-m3", "MiniMax-M3"),
             ("minimax-m2.7", "MiniMax-M2.7"),
@@ -66,6 +67,9 @@ class FlashTests(unittest.TestCase):
                 self.assertEqual(build_runner(parsed.model).api_model, model)
         with self.assertRaises(ValueError):
             config.validate_model_name("unknown-model")
+        m4 = config.MODEL_REGISTRY["minimax-m4"]
+        self.assertEqual(m4.extra["context_window"], "1000000")
+        self.assertEqual(m4.extra["max_output_tokens"], "262144")
         flash = config.MODEL_REGISTRY["minimax-m3.1-flash"]
         self.assertEqual(flash.extra["context_window"], "1000000")
         self.assertEqual(flash.extra["max_output_tokens"], "524288")
@@ -80,6 +84,7 @@ class FlashTests(unittest.TestCase):
             ("global_en", "api.minimax.io"), ("cn_zh", "api.minimaxi.com"),
         ):
             for name, model in (
+                ("minimax-m4", "MiniMax-M4"),
                 ("minimax-m3.1-flash", "MiniMax-M3.1-Flash"),
                 ("minimax-m3", "MiniMax-M3"),
                 ("minimax-m2.7", "MiniMax-M2.7"),

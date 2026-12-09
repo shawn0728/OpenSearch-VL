@@ -203,6 +203,19 @@ MODEL_REGISTRY: Dict[str, ModelSpec] = {
         default_checkpoint="",
         supports_multi_gpu=False,
     ),
+    "minimax-m4": ModelSpec(
+        name="minimax-m4",
+        family="minimax",
+        display_name="MiniMax-M4",
+        supports_multi_gpu=False,
+        extra={
+            "api_model": "MiniMax-M4",
+            "context_window": "1000000",
+            "max_output_tokens": "262144",
+            "input_modalities": "text,image,video",
+            "thinking": "adaptive",
+        },
+    ),
     "minimax-m3.1-flash": ModelSpec(
         name="minimax-m3.1-flash",
         family="minimax",
